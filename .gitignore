@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# uv virtual environment (uv.lock is committed)
+.venv/
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Rendered posters and their sidecars
+/out/
+/*.png
+/*.json
+
+# Partial downloads and writes
+*.part
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
