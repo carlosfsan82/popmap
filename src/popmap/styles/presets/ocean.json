@@ -1,0 +1,35 @@
+{
+  "name": "ocean",
+  "description": "Deep navy with teal to pale aqua",
+  "background": "#061423",
+  "stops": [
+    "#0F3554",
+    "#14607A",
+    "#1E96A0",
+    "#6FD0C0",
+    "#E6FBF2"
+  ],
+  "scale": "log",
+  "clip_percentiles": [
+    1.0,
+    99.8
+  ],
+  "gamma": 1.0,
+  "glow": {
+    "strength": 0.25,
+    "radius": 0.004,
+    "threshold": 0.6
+  },
+  "title": {
+    "show": true,
+    "position": "top",
+    "lead_in": "Population Density of",
+    "color": "#E3EEF2",
+    "lead_in_color": "#7F97A6",
+    "tracking": 0.25
+  },
+  "credit": {
+    "show": true,
+    "color": "#9A9C9F"
+  }
+}

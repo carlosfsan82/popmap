@@ -39,7 +39,7 @@ class Frame:
     canvas: tuple[int, int]  # (W, H)
     orientation: Literal["portrait", "landscape", "custom"]
     title_band: bool
-    grid_shape: tuple[int, int]  # (rows, cols) = (H - band, W)
+    grid_shape: tuple[int, int]  # (rows, cols) = (H - band + margin, W), or (H, W) with no band
     transform: Affine  # map frame pixel -> projected metres, north up
     pixel_size_m: float
 
@@ -55,8 +55,9 @@ def build_frame(
 ) -> Frame:
     """Fit the projected bounds of `geom` (the kept Parts, EPSG:4326) into the map area.
 
-    `size` (W, H) overrides `orientation`. The frame is the canvas minus the title band,
-    so the title's position does not change the grid.
+    `size` (W, H) overrides `orientation`. With a title band the frame is H - band + margin
+    rows tall, so the map area (the frame minus margin on every side) ends right at the band.
+    The frame is symmetric, so the title's position does not change the grid.
     """
     to_crs = pyproj.Transformer.from_crs("EPSG:4326", crs, always_xy=True)
     projected = shapely.transform(geom, lambda xy: np.column_stack(to_crs.transform(*xy.T)))
@@ -77,7 +78,7 @@ def build_frame(
 
     margin = round(MARGIN_FRACTION * min(w, h))
     band = round(TITLE_BAND_FRACTION * h) if title_band else 0
-    rows = h - band
+    rows = h - band + margin if band else h
     pixel = max(bw / (w - 2 * margin), bh / (rows - 2 * margin))
     # Bounds centered in the map area, which is centered in the frame.
     x0 = (minx + maxx) / 2 - w / 2 * pixel

@@ -44,7 +44,7 @@ Decisions made with the user during clarification:
 - **Release_Date**: the `YYYYMMDD` date in a Kontur_File name.
 - **Density_Grid**: a 2D array of people per km², with its projection, pixel size, and extent. It is exactly zero where nothing is populated.
 - **Populated_Pixel**: a Density_Grid pixel whose density is greater than zero.
-- **Map_Area**: the canvas area left after the title band and the margins are removed.
+- **Map_Area**: the canvas area left after the title band and the margins are removed. There is no margin between the title band and the Map_Area.
 - **Effective_Style**: the single Style_Model value used for a render, after a base style and command-line overrides are combined.
 - **Built_In_Style**: a preset style shipped in `src/popmap/styles/presets/`.
 - **User_Style**: a style saved as JSON in the `styles/` folder of the platformdirs config directory.
@@ -169,15 +169,15 @@ Decisions made with the user during clarification:
 
 #### Acceptance Criteria
 
-1. WHILE `--orientation` is `auto` (the default), WHEN the projected width of the kept Parts is more than 1.2 times their projected height, THE popmap SHALL use a landscape canvas of 4800 × 3600 pixels.
-2. WHILE `--orientation` is `auto` (the default), WHEN the projected width of the kept Parts is 1.2 times their projected height or less, THE popmap SHALL use a portrait canvas of 3600 × 4800 pixels.
-3. WHERE `--orientation portrait` is given, THE popmap SHALL use a 3600 × 4800 pixel canvas.
-4. WHERE `--orientation landscape` is given, THE popmap SHALL use a 4800 × 3600 pixel canvas.
+1. WHILE `--orientation` is `auto` (the default), WHEN the projected width of the kept Parts is more than 1.2 times their projected height, THE popmap SHALL use a landscape canvas of 4500 × 3600 pixels.
+2. WHILE `--orientation` is `auto` (the default), WHEN the projected width of the kept Parts is 1.2 times their projected height or less, THE popmap SHALL use a portrait canvas of 3600 × 4500 pixels.
+3. WHERE `--orientation portrait` is given, THE popmap SHALL use a 3600 × 4500 pixel canvas.
+4. WHERE `--orientation landscape` is given, THE popmap SHALL use a 4500 × 3600 pixel canvas.
 5. WHERE `--width` and `--height` are given, THE popmap SHALL use exactly that canvas size and ignore `--orientation`.
 6. IF only one of `--width` and `--height` is given, THEN THE popmap SHALL raise an Actionable_Error that asks for both.
 7. WHERE `--preview` is given, THE popmap SHALL use the same orientation as the full render with each canvas edge divided by 4.
-8. WHILE the title block is shown, THE popmap SHALL reserve a band of 12% of the canvas height for it, at the top or bottom according to the title position.
-9. THE popmap SHALL set the margin on each side of the Map_Area to 7% of the Short_Edge.
+8. WHILE the title block is shown, THE popmap SHALL reserve a band of 10% of the canvas height for it, at the top or bottom according to the title position.
+9. THE popmap SHALL set the margin on each side of the Map_Area to 5% of the Short_Edge, except the side that touches the title band, which has no margin.
 10. THE Gridder SHALL scale the projected bounding box of the kept Parts to the largest size that fits inside the Map_Area, centered, with the aspect ratio preserved.
 11. THE Gridder SHALL frame on the kept Parts' boundary, not on the extent of Populated_Pixels.
 12. THE popmap SHALL record the orientation used in the Sidecar.

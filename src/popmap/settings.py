@@ -17,8 +17,8 @@ LANDSCAPE_RATIO = 1.2  # auto picks landscape when projected width > 1.2 x heigh
 PREVIEW_DIVISOR = 4
 
 # Layout.
-MARGIN_FRACTION = 0.07  # of the short edge, on each side
-TITLE_BAND_FRACTION = 0.12  # of the canvas height
+MARGIN_FRACTION = 0.05  # of the short edge, on each side
+TITLE_BAND_FRACTION = 0.10  # of the canvas height
 
 # Projection.
 UTM_MAX_SPAN_DEG = 6.0  # narrower regions use UTM, wider ones Lambert azimuthal equal-area
@@ -50,4 +50,4 @@ FOOTPRINT_BYTES_PER_ROW = 4500
 MEMORY_BUDGET_BYTES = 8 * 10**9
 
 # Bump when gridding code changes so cached grids are rebuilt.
-GRID_FORMAT_VERSION = 1
+GRID_FORMAT_VERSION = 2

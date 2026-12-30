@@ -253,9 +253,9 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
     - Also try a few failure cases: an unknown admin name, an ambiguous admin2 such as `--admin2 Washington` without `--admin1`, and a `--bbox` with south greater than north.
     - Report the orientation, the population total, and the countries loaded for each command. Then stop and wait for the user to review the images before starting Phase 3.
 
-- [ ] 3. Phase 3: the style system
+- [x] 3. Phase 3: the style system
 
-  - [ ] 3.1 Define the Style model
+  - [x] 3.1 Define the Style model
     - Write `styles/model.py`:
       - `Style`, `Glow`, `Title`, and `Credit` with `extra="forbid"` and `frozen=True`, the fields in the order of the table in `visual-style.md`, the defaults, the ranges, and a field description for each.
       - A color regex, `stops` limited to 2 to 9 entries, and a validator requiring `clip_percentiles` to satisfy 0 ≤ low < high ≤ 100.
@@ -264,13 +264,13 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
     - Write the tests in `tests/test_styles.py`: `test_round_trip`, `test_rejects_bad_color`, `test_rejects_unknown_field`, and `test_rejects_too_few_stops`.
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.8, 22.9, 22.10_
 
-  - [ ] 3.2 Add the built-in presets
+  - [x] 3.2 Add the built-in presets
     - Write `mint.json`, `ember.json`, `ink.json`, `ocean.json`, and `dusk.json` in `styles/presets/` with the values in `visual-style.md`. Save each one with `Style.to_json` so the field order is canonical.
     - Replace the hard-coded `mint` constant from Phase 1 with the preset.
     - Add `test_presets_load` to `tests/test_styles.py`.
     - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
-  - [ ] 3.3 Resolve a style by name or path
+  - [x] 3.3 Resolve a style by name or path
     - Write `styles/store.py` with `resolve(ref)`:
       - A value that ends in `.json` or contains a path separator is loaded as a file.
       - Otherwise look for a user style first, then a built-in.
@@ -278,32 +278,32 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
     - Add `--style` to `render`. The default is `mint`.
     - _Requirements: 22.7, 24.1, 24.2, 24.3, 24.4, 24.5_
 
-  - [ ] 3.4 Add style overrides on the command line
+  - [x] 3.4 Add style overrides on the command line
     - Add `--background`, `--stops`, `--scale`, `--clip`, `--gamma`, `--glow`, `--title-color`, `--lead-in-color`, and `--credit-color`.
     - `apply_overrides` merges dotted keys into the base style and validates the result once.
     - Invalid values raise an error that names the option.
     - The sidecar records the Effective_Style.
     - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5_
 
-  - [ ] 3.5 Add `--save-style`
+  - [x] 3.5 Add `--save-style`
     - Check the name and existence before rendering. Raise `StyleExistsError` with a hint to run `styles delete`.
     - Save the Effective_Style with its `name` set to NAME, written atomically to the user styles folder.
     - Built-in names are allowed and hide the built-in.
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5_
 
-  - [ ] 3.6 Add `styles list`, `styles show`, and `styles delete`
+  - [x] 3.6 Add `styles list`, `styles show`, and `styles delete`
     - `list` shows the name, the description, and the origin (`builtin`, `user`, or `user (overrides builtin)`).
     - `show` prints the canonical JSON on stdout.
     - `delete` removes user styles only. Raise `BuiltInStyleError` or `StyleNotFoundError` otherwise.
     - Add `Examples:` to the help text.
     - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 14.13_
 
-  - [ ] 3.7 Add the quantile and linear scales
+  - [x] 3.7 Add the quantile and linear scales
     - Add `quantile` (mid-rank, ignoring the clip values) and `linear` (percentile clip) to `render/scale.py`, applying gamma after scaling.
     - Extend the parameters of `test_scale_monotonic` to `log`, `quantile`, and `linear`.
     - _Requirements: 28.1, 28.2, 28.3, 28.4, 28.5_
 
-  - [ ] 3.8 Add glow
+  - [x] 3.8 Add glow
     - Write `render/effects.py` with `glow()`:
       - Threshold on `t`.
       - Blur with `scipy.ndimage.gaussian_filter`, with sigma equal to the radius times the long edge.
@@ -312,7 +312,7 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
     - Apply glow after `colorize` in `compose.render`. It never reads `density`.
     - _Requirements: 29.1, 29.2, 29.3_
 
-  - [ ] 3.9 Add title and credit controls
+  - [x] 3.9 Add title and credit controls
     - Add `--no-title`, `--lead-in`, `--title-position top|bottom`, and `--no-credit` as style overrides.
     - Add `--font PATH`. A font that fails to load raises `FontError`.
     - With the title off, the map uses the title band.
@@ -321,7 +321,7 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
     - The sidecar always keeps the attribution.
     - _Requirements: 30.1, 30.2, 30.3, 30.4, 30.5, 30.6, 30.7, 30.8_
 
-  - [ ] 3.10 Cache the density grid
+  - [x] 3.10 Cache the density grid
     - In `pipeline.py`:
       - Build the grid key from the Region identity, `all_parts`, the (ISO2, release) list from the cached HDX metadata, the `--crs` value or `auto`, the canvas options, the preview flag, whether a title band is reserved, and `GRID_FORMAT_VERSION`.
       - Store the grid as `grids/<key>.npz` with `savez_compressed`, written atomically, including the JSON header.
@@ -329,7 +329,7 @@ Three phases, built in order. Each phase ends with a checkpoint that stops for a
       - A corrupt grid file is deleted with a warning and rebuilt.
     - _Requirements: 31.1, 31.2, 31.3, 31.4, 31.6_
 
-  - [ ] 3.11 Checkpoint: Phase 3 review
+  - [x] 3.11 Checkpoint: Phase 3 review
     - Run `uv run pytest` (about 12 tests, under a minute), ruff, and mypy. All must pass.
     - Run `popmap render --country USA --admin1 Alabama --style ember` and compare the image with `docs/reference/alabama-ember.png`.
     - Run `popmap render --country BRA --style <s>` for each of `mint`, `ember`, `ink`, `ocean`, and `dusk`.

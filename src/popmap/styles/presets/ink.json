@@ -1,0 +1,35 @@
+{
+  "name": "ink",
+  "description": "Warm paper with grey to black ink",
+  "background": "#F5F2EC",
+  "stops": [
+    "#CDC8BE",
+    "#A8A49B",
+    "#6B6862",
+    "#33312E",
+    "#0E0E0E"
+  ],
+  "scale": "log",
+  "clip_percentiles": [
+    1.0,
+    99.8
+  ],
+  "gamma": 1.0,
+  "glow": {
+    "strength": 0.0,
+    "radius": 0.004,
+    "threshold": 0.6
+  },
+  "title": {
+    "show": true,
+    "position": "top",
+    "lead_in": "Population Density of",
+    "color": "#1A1A1A",
+    "lead_in_color": "#8C8880",
+    "tracking": 0.25
+  },
+  "credit": {
+    "show": true,
+    "color": "#9A9C9F"
+  }
+}

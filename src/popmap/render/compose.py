@@ -1,8 +1,6 @@
 """DensityGrid + style → PIL image: background, colored map frame, title block."""
 
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -10,40 +8,11 @@ from PIL import Image
 
 from popmap.geo.rasterize import DensityGrid
 from popmap.render.colormap import build_lut, hex_to_rgb
+from popmap.render.effects import glow
 from popmap.render.scale import scale
 from popmap.render.typography import TitleText, draw_credit, draw_title
-from popmap.settings import MARGIN_FRACTION
-
-
-# ponytail: temporary until Style model (task 3.2)
-@dataclass(frozen=True)
-class PhaseOneStyle:
-    name: str
-    background: str
-    stops: tuple[str, ...]
-    scale: Literal["log", "quantile", "linear"]
-    clip_percentiles: tuple[float, float]
-    gamma: float
-    lead_in: str
-    title_color: str
-    lead_in_color: str
-    tracking: float
-    credit_color: str
-
-
-MINT = PhaseOneStyle(
-    name="mint",
-    background="#F1F1EE",
-    stops=("#CFE9E0", "#9AD1C4", "#5FB0A8", "#2F7F8F", "#1B4F72", "#12284C"),
-    scale="log",
-    clip_percentiles=(1.0, 99.8),
-    gamma=0.9,
-    lead_in="Population Density of",
-    title_color="#262B36",
-    lead_in_color="#8A8D93",
-    tracking=0.25,
-    credit_color="#9A9C9F",
-)
+from popmap.settings import MARGIN_FRACTION, TITLE_BAND_FRACTION
+from popmap.styles.model import Style
 
 
 def colorize(
@@ -59,29 +28,34 @@ def colorize(
     return rgb
 
 
-def render(
-    grid: DensityGrid, style: PhaseOneStyle, text: TitleText, font: Path | None
-) -> Image.Image:
-    """Background canvas, the colored map frame below the title band, then title and credit."""
+def render(grid: DensityGrid, style: Style, text: TitleText, font: Path | None) -> Image.Image:
+    """Background canvas, the colored map frame beside the title band, then title and credit."""
     w, h = grid.canvas
     img = Image.new("RGB", (w, h), hex_to_rgb(style.background))
     populated = grid.density > 0
     t = scale(grid.density, style.scale, style.clip_percentiles, style.gamma)
     rgb = colorize(t, populated, build_lut(style.stops), style.background)
-    # Glow goes here (task 3.8).
-    band = h - grid.density.shape[0]
-    img.paste(Image.fromarray(rgb, "RGB"), (0, band))  # title at top; bottom arrives in 3.9
+    g = style.glow
+    rgb = glow(rgb, t, g.strength, g.radius, g.threshold, max(w, h))
+    short = min(w, h)
+    margin = round(MARGIN_FRACTION * short)
+    band = round(TITLE_BAND_FRACTION * h) if grid.title_band else 0
+    top = style.title.position == "top"
+    # The frame's margin rows overlap the inner edge of the band, so the map meets the band.
+    img.paste(Image.fromarray(rgb, "RGB"), (0, band - margin if top and band else 0))
     if text.name and band:
+        # A bottom band stops one margin short of the edge, leaving the credit line room below.
+        box = (0, 0, w, band) if top else (0, h - band, w, h - margin)
         draw_title(
             img,
-            (0, 0, w, band),
+            box,
             text.name,
-            style.lead_in,
-            style.title_color,
-            style.lead_in_color,
-            style.tracking,
+            style.title.lead_in,
+            style.title.color,
+            style.title.lead_in_color,
+            style.title.tracking,
             font,
         )
-    short = min(w, h)
-    draw_credit(img, text.credit, style.credit_color, short, round(MARGIN_FRACTION * short), font)
+    if style.credit.show:
+        draw_credit(img, text.credit, style.credit.color, short, margin, font)
     return img

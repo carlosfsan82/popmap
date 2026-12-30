@@ -1,0 +1,36 @@
+{
+  "name": "mint",
+  "description": "Off-white with pale mint to deep teal-navy",
+  "background": "#F1F1EE",
+  "stops": [
+    "#CFE9E0",
+    "#9AD1C4",
+    "#5FB0A8",
+    "#2F7F8F",
+    "#1B4F72",
+    "#12284C"
+  ],
+  "scale": "log",
+  "clip_percentiles": [
+    1.0,
+    99.8
+  ],
+  "gamma": 0.9,
+  "glow": {
+    "strength": 0.0,
+    "radius": 0.004,
+    "threshold": 0.6
+  },
+  "title": {
+    "show": true,
+    "position": "top",
+    "lead_in": "Population Density of",
+    "color": "#262B36",
+    "lead_in_color": "#8A8D93",
+    "tracking": 0.25
+  },
+  "credit": {
+    "show": true,
+    "color": "#9A9C9F"
+  }
+}

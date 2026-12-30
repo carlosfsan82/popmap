@@ -17,14 +17,14 @@ Never draw: borders, coastlines, outlines, a fill for unpopulated land, roads, r
 
 ## Layout
 
-- Orientation is chosen automatically by default (`--orientation auto`). After the region is projected, compare the width and height of its projected boundary. If the width is more than 1.2 times the height, use a landscape canvas, 4800 × 3600 px. Otherwise use a portrait canvas, 3600 × 4800 px. Measure the projected shape, never latitude and longitude, because degrees of longitude shrink away from the equator. The 1.2 threshold keeps roughly square regions (Colorado, for example) in portrait.
+- Orientation is chosen automatically by default (`--orientation auto`). After the region is projected, compare the width and height of its projected boundary. If the width is more than 1.2 times the height, use a landscape canvas, 4500 × 3600 px. Otherwise use a portrait canvas, 3600 × 4500 px (4:5). Measure the projected shape, never latitude and longitude, because degrees of longitude shrink away from the equator. The 1.2 threshold keeps roughly square regions (Colorado, for example) in portrait.
 - `--orientation portrait` or `--orientation landscape` forces one or the other. `--width` and `--height` override orientation entirely and set an exact size.
 - `--preview` uses the same orientation as the full render, at lower resolution.
 - Title, lead-in, credit, and margin sizes scale with the canvas's short edge, so text looks the same in either orientation.
 - The orientation used is recorded in the metadata sidecar.
 - North is up.
-- The title block sits in the top band (about the top 12% of the height), centered. With the title off, the map uses that space.
-- The map is scaled to fit the remaining area inside a margin (default 7% of the short edge on each side), centered, aspect ratio preserved. It is never stretched.
+- The title block sits in the top band (about the top 10% of the height), centered. With the title off, the map uses that space.
+- The map is scaled to fit the remaining area inside a margin (default 5% of the short edge on each side), centered, aspect ratio preserved. It is never stretched. There is no margin between the title band and the map, because the band already has empty space around the title.
 - Frame on the region's boundary, not on the extent of populated pixels, so a region with an empty corner is still positioned correctly.
 
 ## Projection
@@ -85,12 +85,12 @@ A style is a JSON file. Every field except `name` has a default, so a style can 
   "name": "ember",
   "description": "Near-black with purple, magenta, and gold",
   "background": "#0A0A0C",
-  "stops": ["#2B1055", "#5B1E7E", "#A0307E", "#E0556A", "#F8A14E", "#FDE89A"],
+  "stops": ["#3B1159", "#631C7C", "#9A2D7F", "#E0556A", "#F8A14E", "#FDE89A"],
   "scale": "log",
   "clip_percentiles": [1.0, 99.8],
-  "gamma": 1.0,
+  "gamma": 1.4,
   "glow": {
-    "strength": 0.3,
+    "strength": 0.2,
     "radius": 0.004,
     "threshold": 0.6
   },
@@ -140,13 +140,15 @@ Saving writes indented JSON with fields in the order of the table above, so save
 
 The hex values are starting points chosen by eye from the references. Tune `mint` and `ember` by rendering Brazil and Alabama and comparing side by side with the reference images.
 
-| Name | Background | Stops, low to high | Glow | Title / lead-in color |
-|---|---|---|---|---|
-| `mint` | `#F1F1EE` | `#CFE9E0` `#9AD1C4` `#5FB0A8` `#2F7F8F` `#1B4F72` `#12284C` | 0 | `#262B36` / `#8A8D93` |
-| `ember` | `#0A0A0C` | `#2B1055` `#5B1E7E` `#A0307E` `#E0556A` `#F8A14E` `#FDE89A` | 0.3 | `#ECE7E1` / `#9B958F` |
-| `ink` | `#F5F2EC` | `#D9D5CC` `#A8A49B` `#6B6862` `#33312E` `#0E0E0E` | 0 | `#1A1A1A` / `#8C8880` |
-| `ocean` | `#061423` | `#0F3554` `#14607A` `#1E96A0` `#6FD0C0` `#E6FBF2` | 0.25 | `#E3EEF2` / `#7F97A6` |
-| `dusk` | `#101522` | `#27304F` `#4B4A7F` `#8E5F96` `#D98682` `#F8D3A2` | 0.2 | `#EDE6DF` / `#8E8A99` |
+| Name | Background | Stops, low to high | Gamma | Glow | Title / lead-in color |
+|---|---|---|---|---|---|
+| `mint` | `#F1F1EE` | `#CFE9E0` `#9AD1C4` `#5FB0A8` `#2F7F8F` `#1B4F72` `#12284C` | 0.9 | 0 | `#262B36` / `#8A8D93` |
+| `ember` | `#0A0A0C` | `#3B1159` `#631C7C` `#9A2D7F` `#E0556A` `#F8A14E` `#FDE89A` | 1.4 | 0.2 | `#ECE7E1` / `#9B958F` |
+| `ink` | `#F5F2EC` | `#CDC8BE` `#A8A49B` `#6B6862` `#33312E` `#0E0E0E` | 1.0 | 0 | `#1A1A1A` / `#8C8880` |
+| `ocean` | `#061423` | `#0F3554` `#14607A` `#1E96A0` `#6FD0C0` `#E6FBF2` | 1.0 | 0.25 | `#E3EEF2` / `#7F97A6` |
+| `dusk` | `#101522` | `#2D375D` `#4B4A7F` `#8E5F96` `#D98682` `#F8D3A2` | 1.0 | 0.2 | `#EDE6DF` / `#8E8A99` |
+
+All presets use the `log` scale with clip percentiles `[1.0, 99.8]`. `ember` uses gamma 1.4 so rural settlement stays purple and only city cores reach orange and gold, as in the Alabama reference.
 
 `mint` matches the Brazil reference and is the default style. `ember` matches the Alabama reference. Each preset is one JSON file in `src/popmap/styles/presets/`.
 

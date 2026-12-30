@@ -1,0 +1,35 @@
+{
+  "name": "dusk",
+  "description": "Midnight blue with violet, rose, and peach",
+  "background": "#101522",
+  "stops": [
+    "#2D375D",
+    "#4B4A7F",
+    "#8E5F96",
+    "#D98682",
+    "#F8D3A2"
+  ],
+  "scale": "log",
+  "clip_percentiles": [
+    1.0,
+    99.8
+  ],
+  "gamma": 1.0,
+  "glow": {
+    "strength": 0.2,
+    "radius": 0.004,
+    "threshold": 0.6
+  },
+  "title": {
+    "show": true,
+    "position": "top",
+    "lead_in": "Population Density of",
+    "color": "#EDE6DF",
+    "lead_in_color": "#8E8A99",
+    "tracking": 0.25
+  },
+  "credit": {
+    "show": true,
+    "color": "#9A9C9F"
+  }
+}

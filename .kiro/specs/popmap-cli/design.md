@@ -15,7 +15,7 @@ The steering files already fix the stack and the module layout. This document re
 | Footprint case density | Burn hexagon labels into the canvas. Each covered pixel gets `population / ground area of the pixels that hexagon covers`. | Conserves population exactly, even when a hexagon covers only one or two pixels or none at all. See "Deviation from tech.md" below. |
 | Pixel ground area | `pixel_size² / areal_scale`, using the projection's areal scale factor at the pixel center. | Correct for UTM, for Lambert azimuthal equal-area (scale 1), and for any `--crs`, including distorting ones. |
 | Memory per hexagon | `PopulationCells` holds plain arrays: `S15` IDs, float64 `lon` and `lat`, and float64 population. Hexagon outlines are not kept in memory. The source returns them through `footprints()`, only for the kept cells and only in the footprint case. Files are read in chunks. | Phase 1 measured about 1.3 KB per hexagon, mostly Shapely objects. The USA used 5.9 GB, and any country above about 4.4 million hexagons would have been refused (Requirement 14.14). |
-| Grid extent | The grid covers the map frame: the canvas minus the title band. The title's position does not change the grid. | Switching the title between top and bottom reuses the cached grid. |
+| Grid extent | The grid covers the map frame: the canvas minus the title band, plus one margin that overlaps the band's inner edge, so the map starts right at the band. The frame is symmetric, so the title's position does not change the grid. | Switching the title between top and bottom reuses the cached grid. |
 | Color mapping | 4096-entry lookup table built in OKLab. | Fast and deterministic. The quantization is invisible. |
 | Cache format | `.npz` (numpy, compressed) plus a JSON header inside it. | No new dependency. Zeros compress well. |
 | Overseas territories | A small explicit table in `regions/countries.py` maps a country to its territories that have separate Kontur files. | French Guiana, Réunion, Puerto Rico, and others have their own Kontur files. Natural Earth includes some of them inside their parent country. |
@@ -386,14 +386,16 @@ class Frame:
 - **Canvas size:**
   - Explicit `W×H` when both `--width` and `--height` are given.
   - With `portrait` or `landscape`, the fixed size for that orientation.
-  - With `auto`, project the kept geometry and compare its bounds: if `bw > 1.2 * bh`, use 4800 × 3600, otherwise 3600 × 4800.
+  - With `auto`, project the kept geometry and compare its bounds: if `bw > 1.2 * bh`, use 4500 × 3600, otherwise 3600 × 4500.
   - With `--preview`, divide each edge by 4 using integer division.
 - **Layout:**
-  - `margin = round(0.07 * short_edge)`.
-  - `band = round(0.12 * H)` when the title is shown, otherwise 0.
-  - The map area is `W - 2·margin` by `H - band - 2·margin`.
+  - `margin = round(0.05 * short_edge)`.
+  - `band = round(0.10 * H)` when the title is shown, otherwise 0.
+  - The map frame (the grid) is `W` by `rows`, with `rows = H - band + margin` when there is a band and `rows = H` when there is not.
+  - The map area is the frame minus `margin` on every side: `W - 2·margin` by `rows - 2·margin`. With a band, that is `H - band - margin` tall, so there is no margin between the band and the map.
   - `pixel_size = max(bw / map_w, bh / map_h)`.
   - The bounds are centered in the map area, and the map area is centered in the map frame.
+  - The renderer pastes the frame at `y = band - margin` for a top title and at `y = 0` for a bottom title. The frame's first or last `margin` rows then overlap the inner edge of the band. Those rows are inside the frame's margin, so they hold only background and hexagons that lie just beyond the boundary. The title is drawn after the paste, centered in the full band.
 - **North up:** the transform has no rotation.
 
 ### `geo/rasterize.py`: the density grid
@@ -705,8 +707,8 @@ The same JSON is written to `<out>.json` and to one PNG `iTXt` chunk with the ke
                   "license": "Creative Commons Attribution International (CC BY)",
                   "note": "Modeled grid derived from census, settlement and building data; not raw census counts."}],
   "attribution": "Data: Kontur Population (CC BY) · Boundary: geoBoundaries (CC BY 3.0 IGO)",
-  "projection": "<WKT2 or PROJ string>", "pixel_size_m": 1421.7, "method": "aggregate",
-  "canvas": [3600, 4800], "orientation": "portrait",
+  "projection": "<EPSG code, or WKT2 when there is none>", "pixel_size_m": 1421.7, "method": "aggregate",
+  "canvas": [3600, 4500], "orientation": "portrait",
   "total_population": 203062512, "dropped_parts": [...], "outside_frame_population": 0,
   "style": { ...Effective_Style... }
 }

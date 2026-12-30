@@ -43,7 +43,7 @@ uv run popmap cache clear
 
 Notes on the options:
 
-- `--orientation` is `auto` by default. Wide regions get a 4800 × 3600 landscape canvas and the rest get a 3600 × 4800 portrait canvas. `--width` and `--height` must be given together and set an exact size.
+- `--orientation` is `auto` by default. Wide regions get a 4500 × 3600 landscape canvas and the rest get a 3600 × 4500 portrait canvas. `--width` and `--height` must be given together and set an exact size.
 - By default, popmap drops small parts of a country that are far from the main land, such as Trindade for Brazil or Alaska and Hawaii for the USA. A group of parts is kept when it holds at least 10% of the population. `--all-parts` keeps everything.
 - `cache clear` deletes all downloaded data without asking. The next render downloads it again.
 

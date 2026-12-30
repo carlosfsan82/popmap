@@ -12,6 +12,8 @@ from popmap.errors import PopmapError
 from popmap.pipeline import CanvasRequest, RenderRequest
 from popmap.regions.bbox import parse as parse_bbox
 from popmap.regions.model import RegionRequest
+from popmap.styles import store
+from popmap.styles.store import DEFAULT_STYLE
 
 
 class _App(typer.Typer):
@@ -35,7 +37,11 @@ app = _App(
     no_args_is_help=True,
     pretty_exceptions_show_locals=False,
 )
-styles_app = typer.Typer(help="List, show, and delete styles.", no_args_is_help=True)
+styles_app = typer.Typer(
+    help="List, show, and delete styles.\n\nExamples:\n\n  popmap styles list\n\n"
+    "  popmap styles show ember",
+    no_args_is_help=True,
+)
 cache_app = typer.Typer(
     help="Inspect and clear the download cache.\n\nExamples:\n\n  popmap cache info",
     no_args_is_help=True,
@@ -69,13 +75,43 @@ def render(
     width: int | None = typer.Option(None, min=1, help="Exact canvas width; needs --height."),
     height: int | None = typer.Option(None, min=1, help="Exact canvas height; needs --width."),
     preview: bool = typer.Option(False, "--preview", help="Quick render at 1/4 size."),
+    style: str = typer.Option(
+        DEFAULT_STYLE, help="Style name (see `popmap styles list`) or path to a .json file."
+    ),
+    background: str | None = typer.Option(None, help="Background color, #RGB or #RRGGBB."),
+    stops: str | None = typer.Option(
+        None, metavar="C1,C2,...", help="2 to 9 comma-separated colors, low density to high."
+    ),
+    scale: str | None = typer.Option(None, help="Density scale: log, quantile, or linear."),
+    clip: str | None = typer.Option(
+        None, metavar="LOW,HIGH", help="Clip percentiles for log and linear, e.g. 1,99.8."
+    ),
+    gamma: float | None = typer.Option(None, help="t = t ** gamma; below 1 brightens."),
+    glow: float | None = typer.Option(None, help="Glow strength, 0 to 1; 0 turns it off."),
+    title_color: str | None = typer.Option(None, help="Color of the region name."),
+    lead_in_color: str | None = typer.Option(None, help="Color of the lead-in line."),
+    credit_color: str | None = typer.Option(None, help="Color of the credit line."),
     title: str | None = typer.Option(
         None, help="Name line text, drawn in capitals. Default: the region's name."
     ),
+    no_title: bool = typer.Option(False, "--no-title", help="No title; the map uses its space."),
+    lead_in: str | None = typer.Option(
+        None, help='Line above the name. Default: "Population Density of"; "" hides it.'
+    ),
+    title_position: str | None = typer.Option(None, help="Title band: top or bottom."),
+    no_credit: bool = typer.Option(
+        False, "--no-credit", help="No credit line on the image; the sidecar keeps it."
+    ),
+    font: Annotated[
+        Path | None, typer.Option(help="Font file (.ttf, .otf, .ttc) for the title and credit.")
+    ] = None,
     out: Annotated[
         Path | None,
         typer.Option("--out", "-o", help="Output PNG. Default: ./<region>-<style>[-preview].png."),
     ] = None,
+    save_style: str | None = typer.Option(
+        None, metavar="NAME", help="After rendering, save the style with overrides as NAME."
+    ),
 ) -> None:
     """Render a population density poster to PNG.
 
@@ -85,9 +121,21 @@ def render(
 
       popmap render --country BRA --preview
 
+      popmap render --country BRA --style ember
+
+      popmap render --country BRA --style ./my-style.json
+
+      popmap render --country BRA --style ember --stops "#1B1B3A,#A74482,#FF3562" --glow 0.4
+
+      popmap render --country BRA --style ember --background "#000000" --save-style neon
+
       popmap render --country "United States"
 
       popmap render --country COD --title "Democratic Republic of the Congo"
+
+      popmap render --country BRA --title-position bottom --lead-in ""
+
+      popmap render --country BRA --no-title --no-credit
 
       popmap render --country NOR --orientation landscape -o norway.png
 
@@ -95,6 +143,21 @@ def render(
 
       popmap render --bbox -74.3,40.4,-73.6,41.0 --title "New York"
     """
+    overrides = {  # style field → value; None means "not given"
+        "background": background,
+        "stops": _split(stops),
+        "scale": scale,
+        "clip_percentiles": _split(clip),
+        "gamma": gamma,
+        "glow.strength": glow,
+        "title.color": title_color,
+        "title.lead_in_color": lead_in_color,
+        "credit.color": credit_color,
+        "title.show": False if no_title else None,
+        "title.lead_in": lead_in,
+        "title.position": title_position,
+        "credit.show": False if no_credit else None,
+    }
     result = pipeline.render(
         RenderRequest(
             region=RegionRequest(
@@ -108,13 +171,64 @@ def render(
                 all_parts=all_parts,
             ),
             canvas=CanvasRequest(orientation, width, height, preview),
+            style_ref=style,
+            overrides={k: v for k, v in overrides.items() if v is not None},
             crs=crs,
             title=title,
+            font=font,
             out=out,
+            save_style=save_style,
         )
     )
     typer.echo(f"Total population drawn: {result.total_population:,.0f}", err=True)
     typer.echo(str(result.png_path))
+
+
+def _split(value: str | None) -> list[str] | None:
+    """A comma-separated option as a list; the Style model validates the items."""
+    return None if value is None else [part.strip() for part in value.split(",")]
+
+
+@styles_app.command("list")
+def styles_list() -> None:
+    """List every style with its description and where it comes from.
+
+    Examples:
+
+      popmap styles list
+    """
+    entries = store.list_styles()
+    name_w = max(len(e.name) for e in entries)
+    origin_w = max(len(e.origin) for e in entries)
+    for e in entries:
+        typer.echo(f"{e.name:<{name_w}}  {e.origin:<{origin_w}}  {e.description}".rstrip())
+
+
+@styles_app.command("show")
+def styles_show(name: str = typer.Argument(help="Style name or path to a .json file.")) -> None:
+    """Print a style's JSON, as it would be saved.
+
+    Examples:
+
+      popmap styles show mint
+
+      popmap styles show ember > my-style.json
+    """
+    typer.echo(store.resolve(name).to_json(), nl=False)
+
+
+@styles_app.command("delete")
+def styles_delete(name: str = typer.Argument(help="Name of a user style.")) -> None:
+    """Delete a user style. Built-in styles cannot be deleted.
+
+    If the user style has the same name as a built-in, the built-in is used again.
+
+    Examples:
+
+      popmap styles delete my-style
+    """
+    store.delete(name)
+    typer.echo(f"Deleted style '{name}'.", err=True)
 
 
 # Cache kind folder (see cache.py) → label shown by `cache info`.

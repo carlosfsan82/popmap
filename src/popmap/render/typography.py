@@ -30,11 +30,14 @@ def credit_text(boundary_credit: str | None) -> str:
     return f"{data} · Boundary: {boundary_credit}" if boundary_credit else data
 
 
-def _font(path: Path | None, size: int) -> ImageFont.FreeTypeFont:
+def load_font(path: Path | None, size: int) -> ImageFont.FreeTypeFont:
+    """The font file at `path` (default: the bundled font) at `size` px; FontError if unusable."""
     try:
         return ImageFont.truetype(str(path or FONT), max(1, size))
     except OSError:
-        raise FontError(f"Cannot load font file {path}.", "Pass a .ttf or .otf file.") from None
+        raise FontError(
+            f"Cannot load font file {path}.", "Pass a .ttf, .otf, or .ttc file."
+        ) from None
 
 
 def tracked_width(font: ImageFont.FreeTypeFont, text: str, tracking_px: float) -> float:
@@ -78,15 +81,15 @@ def draw_title(
     name = name.upper()
 
     size = round(NAME_SIZE * short)
-    name_font = _font(font_path, size)
+    name_font = load_font(font_path, size)
     while size > 1 and (width := tracked_width(name_font, name, tracking * size)) > available:
         size = min(size - 1, math.floor(size * available / width))
-        name_font = _font(font_path, size)
+        name_font = load_font(font_path, size)
     tracking_px = tracking * size
 
     # Vertical extents from ink bounds relative to each baseline ("ls" anchor).
     _, name_top, _, name_bottom = name_font.getbbox(name, anchor="ls")
-    lead_font = _font(font_path, round(LEAD_IN_SIZE * short))
+    lead_font = load_font(font_path, round(LEAD_IN_SIZE * short))
     lead_top: float = 0
     lead_bottom: float = 0
     gap = 0
@@ -115,5 +118,5 @@ def draw_credit(
 ) -> None:
     """One small line, centered, with its baseline at H - margin/2."""
     w, h = img.size
-    font = _font(font_path, round(CREDIT_SIZE * short_edge))
+    font = load_font(font_path, round(CREDIT_SIZE * short_edge))
     ImageDraw.Draw(img).text((w / 2, h - margin / 2), text, font=font, fill=color, anchor="ms")

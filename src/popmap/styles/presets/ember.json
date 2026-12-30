@@ -1,0 +1,36 @@
+{
+  "name": "ember",
+  "description": "Near-black with purple, magenta, and gold",
+  "background": "#0A0A0C",
+  "stops": [
+    "#3B1159",
+    "#631C7C",
+    "#9A2D7F",
+    "#E0556A",
+    "#F8A14E",
+    "#FDE89A"
+  ],
+  "scale": "log",
+  "clip_percentiles": [
+    1.0,
+    99.8
+  ],
+  "gamma": 1.4,
+  "glow": {
+    "strength": 0.2,
+    "radius": 0.004,
+    "threshold": 0.6
+  },
+  "title": {
+    "show": true,
+    "position": "top",
+    "lead_in": "Population Density of",
+    "color": "#ECE7E1",
+    "lead_in_color": "#9B958F",
+    "tracking": 0.25
+  },
+  "credit": {
+    "show": true,
+    "color": "#5A5650"
+  }
+}
